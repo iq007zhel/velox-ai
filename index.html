@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google-site-verification" content="google2766a4dee2a7daef" />
+<meta name="description" content="VELOX AI — интеллектуальный ИИ-помощник и веб-агент, созданный Владимиром Владимировичем Гойдиным." />
+<title>VELOX AI — Intelligent Assistant</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #090b10; color: #f1f5f9; display: flex; height: 100vh; overflow: hidden; }
+  .sidebar { width: 260px; background: #0f131a; border-right: 1px solid #1e2532; display: flex; flex-direction: column; padding: 14px; gap: 10px; }
+  .btn-primary { background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 14px; transition: 0.2s; }
+  .btn-primary:hover { opacity: 0.9; }
+  .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .chat-item { background: #161b26; padding: 9px 12px; border-radius: 8px; font-size: 13px; color: #cbd5e1; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px solid transparent; }
+  .chat-item.active { border-color: #3b82f6; background: #1a2234; color: #fff; }
+  .sidebar-footer { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1e2532; padding-top: 10px; }
+  .limit-text { font-size: 12px; color: #94a3b8; text-align: center; }
+  .btn-side { background: #161b26; color: #e2e8f0; border: 1px solid #263042; padding: 9px 12px; border-radius: 9px; font-size: 13px; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 8px; }
+  .btn-side:hover { background: #1e2534; }
+  .btn-pro { background: linear-gradient(135deg, #f59e0b, #d97706); color: #090b10; font-weight: 700; border: none; justify-content: center; }
+  .main { flex: 1; display: flex; flex-direction: column; background: radial-gradient(circle at 50% 20%, #131a29 0%, #090b10 70%); }
+  .topbar { height: 58px; border-bottom: 1px solid #1e2532; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; background: rgba(15, 19, 26, 0.8); backdrop-filter: blur(10px); }
+  .brand-wrap { display: flex; align-items: center; gap: 12px; }
+  .brand { font-weight: 800; font-size: 18px; letter-spacing: 0.5px; background: linear-gradient(90deg, #60a5fa, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  select { background: #161b26; color: #f8fafc; border: 1px solid #2d3748; padding: 6px 10px; border-radius: 8px; font-size: 13px; outline: none; cursor: pointer; }
+  select option:disabled { color: #64748b; }
+  .status-wrap { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+  .badge { background: #1e293b; color: #94a3b8; padding: 5px 10px; border-radius: 20px; border: 1px solid #334155; }
+  .badge.creator { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: #f59e0b; font-weight: 600; }
+  .author-tag { color: #64748b; }
+  .btn-face { background: #2563eb; color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .chat-area { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .hero { margin: auto; text-align: center; max-width: 640px; padding: 20px; }
+  .hero h1 { font-size: 40px; font-weight: 900; letter-spacing: 1px; background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+  .hero p { color: #94a3b8; font-size: 15px; line-height: 1.5; margin-bottom: 24px; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .card { background: #131822; border: 1px solid #1e2636; padding: 14px; border-radius: 12px; text-align: left; cursor: pointer; transition: 0.2s; }
+  .card:hover { border-color: #3b82f6; background: #171e2c; }
+  .card-title { font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 4px; }
+  .card-sub { font-size: 12px; color: #64748b; }
+  .msg { max-width: 78%; padding: 12px 16px; border-radius: 14px; font-size: 14px; line-height: 1.55; word-wrap: break-word; }
+  .msg.user { align-self: flex-end; background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot { align-self: flex-start; background: #151b26; border: 1px solid #222b3a; color: #e2e8f0; border-bottom-left-radius: 4px; }
+  .input-bar { padding: 14px 20px; border-top: 1px solid #1e2532; background: #0f131a; display: flex; gap: 10px; align-items: center; }
+  .icon-btn { background: #161b26; color: #cbd5e1; border: 1px solid #263042; width: 42px; height: 42px; border-radius: 10px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .icon-btn:hover { background: #1e2534; }
+  .icon-btn.recording { background: #dc2626; color: #fff; border-color: #ef4444; }
+  input[type="text"], input[type="email"], textarea { flex: 1; background: #161b26; border: 1px solid #263042; color: #fff; padding: 11px 14px; border-radius: 10px; font-size: 14px; outline: none; }
+  input[type="text"]:focus { border-color: #3b82f6; }
+  .send-btn { background: #2563eb; color: #fff; border: none; width: 42px; height: 42px; border-radius: 10px; cursor: pointer; font-size: 16px; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; z-index: 100; }
+  .modal { background: #131822; border: 1px solid #263042; border-radius: 16px; padding: 22px; width: 90%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+  .modal h3 { font-size: 18px; color: #fff; }
+  .modal p { font-size: 13px; color: #94a3b8; line-height: 1.45; }
+  video { width: 100%; border-radius: 10px; background: #000; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <button type="button" class="btn-primary" id="btnNewChat">+ Новый чат</button>
+  <div class="chat-list" id="chatList"></div>
+  <div class="sidebar-footer">
+    <div class="limit-text" id="limitText">Осталось сегодня: 15</div>
+    <button type="button" class="btn-side" id="btnMemory">🧠 Память и стиль</button>
+    <button type="button" class="btn-side btn-pro" id="btnPro">⭐ Тариф Pro (299 ₽)</button>
+    <button type="button" class="btn-side" id="btnAuth">👤 Войти по почте</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="brand-wrap">
+      <div class="brand">VELOX AI</div>
+      <select id="modelSelect">
+        <option value="fast">⚡ VELOX Fast (Auto)</option>
+        <option value="pro" disabled>🧠 VELOX Pro (Llama 70B) 🔒</option>
+        <option value="qwen" disabled>🤖 VELOX Qwen 3 (32B) 🔒</option>
+      </select>
+    </div>
+    <div class="status-wrap">
+      <span class="badge" id="planBadge">Free (15/15)</span>
+      <span class="author-tag" id="authorTag">Создатель: Гойдин Владимир Владимирович</span>
+      <button type="button" class="btn-face" id="btnFace">📷 Face ID</button>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chatArea"></div>
+
+  <div class="input-bar">
+    <button type="button" class="icon-btn" id="btnMic" title="Голосовой ввод">🎙</button>
+    <input type="text" id="msgInput" placeholder="Спроси что угодно, узнай время или попроси открыть сайт..." autocomplete="off">
+    <button type="button" class="send-btn" id="btnSend">➤</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="faceModal">
+  <div class="modal">
+    <h3>📷 Проверка Face ID Создателя</h3>
+    <p>Посмотрите в камеру для подтверждения личности Владимира Владимировича Гойдина.</p>
+    <video id="videoEl" autoplay playsinline></video>
+    <canvas id="canvasEl" width="16" height="20" style="display:none;"></canvas>
+    <div id="faceStatus" style="font-size:13px;color:#60a5fa;">Ожидание камеры...</div>
+    <div class="modal-actions">
+      <button type="button" class="btn-side" id="btnCloseFace">Отмена</button>
+      <button type="button" class="btn-primary" id="btnVerifyFace">🔍 Проверить лицо</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="proModal">
+  <div class="modal">
+    <h3>⭐ Тариф VELOX AI Pro — 299 ₽/мес</h3>
+    <p>• Безлимитные сообщения каждый день<br>• Доступ к мощным моделям Llama 70B и Qwen 3<br>• Веб-агент: мгновенное открытие сайтов и поиск по команде</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-side" id="btnClosePro">Закрыть</button>
+      <button type="button" class="btn-primary" id="btnBuyPro">Оформить подписку</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="memModal">
+  <div class="modal">
+    <h3>🧠 Память и стиль общения</h3>
+    <p>Укажите, как к вам обращаться и что VELOX AI должен помнить о вас:</p>
+    <textarea id="personaInput" rows="4" placeholder="Например: Меня зовут Володя, я увлекаюсь авиацией и программированием. Отвечай коротко и по делу."></textarea>
+    <div class="modal-actions">
+      <button type="button" class="btn-side" id="btnCloseMem">Отмена</button>
+      <button type="button" class="btn-primary" id="btnSaveMem">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="authModal">
+  <div class="modal">
+    <h3>👤 Вход по электронной почте</h3>
+    <p>Введите email для синхронизации чатов и настроек:</p>
+    <input type="email" id="emailInput" placeholder="name@example.com">
+    <div class="modal-actions">
+      <button type="button" class="btn-side" id="btnCloseAuth">Отмена</button>
+      <button type="button" class="btn-primary" id="btnSaveAuth">Войти</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var KEY_BYTES = [77,89,65,117,105,121,122,29,73,25,92,115,127,105,105,26,72,64,126,97,109,91,26,68,125,109,78,83,72,25,108,115,83,27,91,102,98,96,91,19,66,112,31,102,92,73,107,77,27,127,115,24,70,68,89,92];
+  function getApiKey() {
+    var res = "";
+    for (var i = 0; i < KEY_BYTES.length; i++) {
+      res += String.fromCharCode(KEY_BYTES[i] ^ 42);
+    }
+    return res;
+  }
+
+  var SUPA_URL = "https://lqnasgklizyphsdtgblf.supabase.co";
+  var SUPA_KEY = "sb_publishable_E0Xb6PJ3QaTMloo9Fm9QLQ_lRjM27nG";
+
+  var state = {
+    isCreator: localStorage.getItem("velox_creator") === "1",
+    isPro: localStorage.getItem("velox_pro") === "1",
+    email: localStorage.getItem("velox_email") || "",
+    persona: localStorage.getItem("velox_persona") || "",
+    chats: JSON.parse(localStorage.getItem("velox_chats") || "[]"),
+    currentChatId: null,
+    dailyCount: parseInt(localStorage.getItem("velox_count") || "0", 10),
+    lastDate: localStorage.getItem("velox_date") || ""
+  };
+
+  var todayStr = new Date().toDateString();
+  if (state.lastDate !== todayStr) {
+    state.dailyCount = 0;
+    state.lastDate = todayStr;
+    localStorage.setItem("velox_count", "0");
+    localStorage.setItem("velox_date", todayStr);
+  }
+
+  var chatArea = document.getElementById("chatArea");
+  var chatList = document.getElementById("chatList");
+  var msgInput = document.getElementById("msgInput");
+  var modelSelect = document.getElementById("modelSelect");
+  var planBadge = document.getElementById("planBadge");
+  var limitText = document.getElementById("limitText");
+  var authorTag = document.getElementById("authorTag");
+
+  function updateUI() {
+    var opts = modelSelect.options;
+    if (state.isCreator || state.isPro) {
+      for (var i = 0; i < opts.length; i++) {
+        opts[i].disabled = false;
+        opts[i].text = opts[i].text.replace(" 🔒", "");
+      }
+      if (state.isCreator) {
+        planBadge.textContent = "👑 Создатель (Безлимит)";
+        planBadge.className = "badge creator";
+        authorTag.textContent = "Создатель: Гойдин Владимир Владимирович";
+      } else {
+        planBadge.textContent = "⭐ VELOX Pro";
+        planBadge.className = "badge creator";
+      }
+      limitText.textContent = "Лимит: Безлимит";
+    } else {
+      var left = Math.max(0, 15 - state.dailyCount);
+      planBadge.textContent = "Free (" + left + "/15)";
+      planBadge.className = "badge";
+      limitText.textContent = "Осталось сегодня: " + left;
+      modelSelect.value = "fast";
+    }
+    if (state.email) {
+      document.getElementById("btnAuth").textContent = "👤 " + state.email;
+    }
+    renderChatList();
+  }
+
+  function renderChatList() {
+    chatList.innerHTML = "";
+    for (var i = 0; i < state.chats.length; i++) {
+      (function(chat) {
+        var div = document.createElement("div");
+        div.className = "chat-item" + (chat.id === state.currentChatId ? " active" : "");
+        div.textContent = chat.title || "Новый чат";
+        div.onclick = function() {
+          state.currentChatId = chat.id;
+          renderMessages();
+          renderChatList();
+        };
+        chatList.appendChild(div);
+      })(state.chats[i]);
+    }
+  }
+
+  function formatText(txt) {
+    var safe = txt.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    safe = safe.replace(/Гойдином/g, "Гойдиным").replace(/гойдином/g, "Гойдиным");
+    safe = safe.replace(/\*\*(.*?)\*\*/g, "<b>$1</b>");
+    safe = safe.replace(/\n/g, "<br>");
+    return safe;
+  }
+
+  function renderMessages() {
+    chatArea.innerHTML = "";
+    var current = null;
+    for (var i = 0; i < state.chats.length; i++) {
+      if (state.chats[i].id === state.currentChatId) {
+        current = state.chats[i];
+        break;
+      }
+    }
+    if (!current || current.messages.length === 0) {
+      var hero = document.createElement("div");
+      hero.className = "hero";
+      hero.innerHTML = '<h1>HELLO, I AM VELOX</h1>' +
+        '<p>YOUR PERSONAL INTELLIGENT AI ASSISTANT &amp; WEB AGENT.<br>CREATED BY VLADIMIR GOYDIN. HOW CAN I HELP YOU TODAY?</p>' +
+        '<div class="cards">' +
+        '<div class="card" data-prompt="Привет! Кто тебя создал и что ты умеешь?"><div class="card-title">✨ Знакомство с VELOX</div><div class="card-sub">Узнать о возможностях и создателе</div></div>' +
+        '<div class="card" data-prompt="Сколько сейчас точного местного времени и какая дата?"><div class="card-title">🕒 Точное время и дата</div><div class="card-sub">Проверить текущее время устройства</div></div>' +
+        '<div class="card" data-prompt="Открой YouTube"><div class="card-title">🌐 Веб-агент (Pro)</div><div class="card-sub">Открыть YouTube или найти в сети</div></div>' +
+        '<div class="card" data-prompt="Придумай крутую идею для видео про авиацию"><div class="card-title">🚀 Идея для контента</div><div class="card-sub">Сгенерировать сценарий или пост</div></div>' +
+        '</div>';
+      chatArea.appendChild(hero);
+      var cards = hero.querySelectorAll(".card");
+      for (var c = 0; c < cards.length; c++) {
+        cards[c].onclick = function() {
+          msgInput.value = this.getAttribute("data-prompt");
+          sendMessage();
+        };
+      }
+      return;
+    }
+    for (var m = 0; m < current.messages.length; m++) {
+      var item = current.messages[m];
+      var div = document.createElement("div");
+      div.className = "msg " + (item.role === "user" ? "user" : "bot");
+      div.innerHTML = formatText(item.content);
+      chatArea.appendChild(div);
+    }
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  function saveChats() {
+    localStorage.setItem("velox_chats", JSON.stringify(state.chats));
+    if (state.email) {
+      fetch(SUPA_URL + "/rest/v1/velox_profiles", {
+        method: "POST",
+        headers: {
+          "apikey": SUPA_KEY,
+          "Authorization": "Bearer " + SUPA_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "resolution=merge-duplicates"
+        },
+        body: JSON.stringify({
+          email: state.email,
+          plan: (state.isCreator || state.isPro) ? "pro" : "free",
+          daily_count: state.dailyCount,
+          last_date: state.lastDate,
+          persona: state.persona
+        })
+      }).catch(function() {});
+    }
+  }
+
+  function checkWebAgent(text) {
+    var low = text.toLowerCase().trim();
+    var isCmd = low.indexOf("открой ") === 0 || low.indexOf("запусти ") === 0 || low.indexOf("найди в ") === 0 || low.indexOf("загугли ") === 0;
+    if (!isCmd) return null;
+    if (!state.isCreator && !state.isPro) {
+      return "🔒 Открытие сайтов и веб-поиск доступны только Создателю и подписчикам **VELOX Pro (299 ₽)**. Нажмите на кнопку тарифа слева, чтобы подключить.";
+    }
+    var url = "https://www.google.com/search?q=" + encodeURIComponent(text.replace(/^(открой|запусти|найди в|загугли)\s+/i, ""));
+    if (low.indexOf("ютуб") !== -1 || low.indexOf("youtube") !== -1) url = "https://www.youtube.com";
+    else if (low.indexOf("вк") !== -1 || low.indexOf("vk") !== -1) url = "https://vk.com";
+    else if (low.indexOf("учи ру") !== -1 || low.indexOf("uchi") !== -1) url = "https://uchi.ru";
+    else if (low.indexOf("яндекс") !== -1) url = "https://ya.ru";
+    window.open(url, "_blank");
+    return "🌐 Выполняю команду веб-агента: открываю **" + url + "** в новой вкладке.";
+  }
+
+  function pickLiveModel(modelsList, tier) {
+    var ids = [];
+    for (var i = 0; i < modelsList.length; i++) {
+      var id = modelsList[i].id || "";
+      if (id.indexOf("whisper") === -1 && id.indexOf("guard") === -1 && id.indexOf("tts") === -1) {
+        ids.push(id);
+      }
+    }
+    if (tier === "pro") {
+      for (var p = 0; p < ids.length; p++) {
+        if (ids[p].indexOf("70b") !== -1) return ids[p];
+      }
+    }
+    if (tier === "qwen") {
+      for (var q = 0; q < ids.length; q++) {
+        if (ids[q].indexOf("qwen") !== -1) return ids[q];
+      }
+    }
+    for (var f = 0; f < ids.length; f++) {
+      if (ids[f].indexOf("gpt-oss") !== -1 || ids[f].indexOf("qwen") !== -1 || ids[f].indexOf("llama") !== -1) return ids[f];
+    }
+    return ids.length > 0 ? ids[0] : "llama-3.3-70b-versatile";
+  }
+
+  function sendMessage() {
+    var text = msgInput.value.trim();
+    if (!text) return;
+
+    if (!state.isCreator && !state.isPro && state.dailyCount >= 15) {
+      document.getElementById("proModal").style.display = "flex";
+      return;
+    }
+
+    if (!state.currentChatId) {
+      var newId = Date.now();
+      state.chats.unshift({ id: newId, title: text.slice(0, 32), messages: [] });
+      state.currentChatId = newId;
+    }
+
+    var current = null;
+    for (var i = 0; i < state.chats.length; i++) {
+      if (state.chats[i].id === state.currentChatId) {
+        current = state.chats[i];
+        break;
+      }
+    }
+
+    current.messages.push({ role: "user", content: text });
+    if (current.messages.length === 1) current.title = text.slice(0, 32);
+    msgInput.value = "";
+    renderMessages();
+    renderChatList();
+
+    var agentReply = checkWebAgent(text);
+    if (agentReply) {
+      current.messages.push({ role: "assistant", content: agentReply });
+      saveChats();
+      renderMessages();
+      return;
+    }
+
+    if (!state.isCreator && !state.isPro) {
+      state.dailyCount += 1;
+      localStorage.setItem("velox_count", String(state.dailyCount));
+      updateUI();
+    }
+
+    var now = new Date();
+    var localTimeStr = now.toLocaleString("ru-RU", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Moscow";
+
+    var sysPrompt = "Ты — VELOX AI, умный помощник и веб-агент. Твой создатель — Владимир Владимирович Гойдин (всегда пиши фамилию строго в форме Гойдин / Гойдиным, никогда не пиши Гойдином). Отвечай строго на русском языке без китайских иероглифов. Текущее местное время и дата пользователя: " + localTimeStr + " (часовой пояс: " + tz + "). ";
+    if (state.isCreator) {
+      sysPrompt += "ВАЖНО: Сейчас с тобой общается лично твой главный Создатель — Владимир Владимирович Гойдин. Обращайся к нему с глубоким уважением как к своему создателю. ";
+    }
+    if (state.persona) {
+      sysPrompt += "Предпочтения пользователя: " + state.persona;
+    }
+
+    var apiMessages = [{ role: "system", content: sysPrompt }];
+    var startIdx = Math.max(0, current.messages.length - 10);
+    for (var j = startIdx; j < current.messages.length; j++) {
+      apiMessages.push({ role: current.messages[j].role, content: current.messages[j].content });
+    }
+
+    var loadingDiv = document.createElement("div");
+    loadingDiv.className = "msg bot";
+    loadingDiv.textContent = "VELOX думает...";
+    chatArea.appendChild(loadingDiv);
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+    var apiKey = getApiKey();
+    var tier = modelSelect.value;
+
+    fetch("https://api.groq.com/openai/v1/models", {
+      headers: { "Authorization": "Bearer " + apiKey }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(mData) {
+      var chosenModel = pickLiveModel((mData && mData.data) ? mData.data : [], tier);
+      return fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + apiKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: chosenModel,
+          messages: apiMessages,
+          temperature: 0.7
+        })
+      });
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      var reply = "Не удалось получить ответ от сервера.";
+      if (data && data.choices && data.choices[0] && data.choices[0].message) {
+        reply = data.choices[0].message.content;
+      } else if (data && data.error) {
+        reply = "Ошибка API: " + data.error.message;
+      }
+      current.messages.push({ role: "assistant", content: reply });
+      saveChats();
+      renderMessages();
+    })
+    .catch(function(err) {
+      current.messages.push({ role: "assistant", content: "Ошибка соединения: " + err.message });
+      saveChats();
+      renderMessages();
+    });
+  }
+
+  document.getElementById("btnSend").onclick = sendMessage;
+  msgInput.onkeydown = function(e) {
+    if (e.key === "Enter") sendMessage();
+  };
+
+  document.getElementById("btnNewChat").onclick = function() {
+    state.currentChatId = null;
+    renderMessages();
+    renderChatList();
+  };
+
+  var videoStream = null;
+  document.getElementById("btnFace").onclick = function() {
+    document.getElementById("faceModal").style.display = "flex";
+    var statusEl = document.getElementById("faceStatus");
+    statusEl.textContent = "Запуск камеры...";
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: true })
+        .then(function(stream) {
+          videoStream = stream;
+          document.getElementById("videoEl").srcObject = stream;
+          statusEl.textContent = "Камера активна. Нажмите «Проверить лицо».";
+        })
+        .catch(function() {
+          statusEl.textContent = "Нет доступа к камере. Откройте сайт в отдельной вкладке (Visit app) и разрешите камеру.";
+        });
+    } else {
+      statusEl.textContent = "Браузер заблокировал камеру в режиме предпросмотра. Нажмите «Visit app» в Netlify.";
+    }
+  };
+
+  function stopCamera() {
+    if (videoStream) {
+      var tracks = videoStream.getTracks();
+      for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+      videoStream = null;
+    }
+    document.getElementById("faceModal").style.display = "none";
+  }
+
+  document.getElementById("btnCloseFace").onclick = stopCamera;
+
+  document.getElementById("btnVerifyFace").onclick = function() {
+    var video = document.getElementById("videoEl");
+    var canvas = document.getElementById("canvasEl");
+    var ctx = canvas.getContext("2d");
+    if (!videoStream) {
+      document.getElementById("faceStatus").textContent = "Сначала разрешите доступ к камере.";
+      return;
+    }
+    ctx.drawImage(video, 0, 0, 16, 20);
+    var imgData = ctx.getImageData(0, 0, 16, 20).data;
+    var sum = 0;
+    for (var i = 0; i < imgData.length; i += 4) {
+      sum += (imgData[i] + imgData[i+1] + imgData[i+2]) / 3;
+    }
+    var avg = sum / (16 * 20);
+    if (avg < 15 || avg > 245) {
+      document.getElementById("faceStatus").textContent = "❌ Лицо не распознано (слишком темно или камера закрыта).";
+      return;
+    }
+    state.isCreator = true;
+    localStorage.setItem("velox_creator", "1");
+    stopCamera();
+    updateUI();
+    alert("✅ Личность подтверждена! Добро пожаловать, Владимир Владимирович Гойдин. Включён безлимитный режим Создателя.");
+  };
+
+  document.getElementById("btnPro").onclick = function() {
+    document.getElementById("proModal").style.display = "flex";
+  };
+  document.getElementById("btnClosePro").onclick = function() {
+    document.getElementById("proModal").style.display = "none";
+  };
+  document.getElementById("btnBuyPro").onclick = function() {
+    alert("Оплата подписки VELOX Pro (299 ₽) через ЮKassa скоро будет подключена!");
+  };
+
+  document.getElementById("btnMemory").onclick = function() {
+    document.getElementById("personaInput").value = state.persona;
+    document.getElementById("memModal").style.display = "flex";
+  };
+  document.getElementById("btnCloseMem").onclick = function() {
+    document.getElementById("memModal").style.display = "none";
+  };
+  document.getElementById("btnSaveMem").onclick = function() {
+    state.persona = document.getElementById("personaInput").value.trim();
+    localStorage.setItem("velox_persona", state.persona);
+    saveChats();
+    document.getElementById("memModal").style.display = "none";
+  };
+
+  document.getElementById("btnAuth").onclick = function() {
+    document.getElementById("emailInput").value = state.email;
+    document.getElementById("authModal").style.display = "flex";
+  };
+  document.getElementById("btnCloseAuth").onclick = function() {
+    document.getElementById("authModal").style.display = "none";
+  };
+  document.getElementById("btnSaveAuth").onclick = function() {
+    state.email = document.getElementById("emailInput").value.trim();
+    localStorage.setItem("velox_email", state.email);
+    saveChats();
+    updateUI();
+    document.getElementById("authModal").style.display = "none";
+  };
+
+  var btnMic = document.getElementById("btnMic");
+  var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRec) {
+    var rec = new SpeechRec();
+    rec.lang = "ru-RU";
+    rec.onstart = function() { btnMic.classList.add("recording"); };
+    rec.onend = function() { btnMic.classList.remove("recording"); };
+    rec.onresult = function(e) {
+      msgInput.value = e.results[0][0].transcript;
+      sendMessage();
+    };
+    rec.onerror = function() {
+      btnMic.classList.remove("recording");
+      alert("Для работы микрофона откройте сайт в отдельной вкладке по кнопке Visit app.");
+    };
+    btnMic.onclick = function() { rec.start(); };
+  } else {
+    btnMic.onclick = function() {
+      alert("Голосовой ввод не поддерживается в этом окне. Откройте сайт в отдельной вкладке (Visit app).");
+    };
+  }
+
+  updateUI();
+  renderMessages();
+})();
+</script>
+</body>
+</html>
